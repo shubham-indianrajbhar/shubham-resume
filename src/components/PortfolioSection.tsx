@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -187,8 +187,12 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
   const [viewMode, setViewMode] = useState<'horizontal' | 'grid'>('horizontal');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [isTrackPaused, setIsTrackPaused] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const scrollPosRef = useRef(0);
+  const pauseTimerRef = useRef<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') {
@@ -197,10 +201,90 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
     return PORTFOLIO_PROJECTS.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
+  const shouldAutoLoop =
+    viewMode === 'horizontal' && filteredProjects.length > 1 && !prefersReducedMotion;
+
+  const displayProjects = useMemo(() => {
+    if (viewMode === 'horizontal' && filteredProjects.length > 1) {
+      return [
+        ...filteredProjects.map((project) => ({ project, renderKey: `a-${project.id}` })),
+        ...filteredProjects.map((project) => ({ project, renderKey: `b-${project.id}` })),
+      ];
+    }
+    return filteredProjects.map((project) => ({ project, renderKey: project.id }));
+  }, [filteredProjects, viewMode]);
+
+  // Reset scroll offset cleanly when category or view mode changes
+  useEffect(() => {
+    const track = scrollTrackRef.current;
+    if (track) {
+      track.scrollLeft = 0;
+    }
+    scrollPosRef.current = 0;
+  }, [activeCategory, viewMode]);
+
+  // Seamless infinite horizontal auto-scroll for Selected Video Works
+  useEffect(() => {
+    const track = scrollTrackRef.current;
+    if (!track || !shouldAutoLoop || isTrackPaused) return;
+
+    scrollPosRef.current = track.scrollLeft;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const halfWidth = track.scrollWidth / 2;
+      if (halfWidth > 0) {
+        // Sync if user manually scrolled/dragged
+        if (Math.abs(track.scrollLeft - scrollPosRef.current) > 4) {
+          scrollPosRef.current = track.scrollLeft;
+        }
+        scrollPosRef.current += dt * 44;
+        if (scrollPosRef.current >= halfWidth) {
+          scrollPosRef.current -= halfWidth;
+        }
+        track.scrollLeft = scrollPosRef.current;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [shouldAutoLoop, isTrackPaused]);
+
+  const temporarilyPause = (ms = 900) => {
+    setIsTrackPaused(true);
+    if (pauseTimerRef.current) {
+      window.clearTimeout(pauseTimerRef.current);
+    }
+    pauseTimerRef.current = window.setTimeout(() => {
+      setIsTrackPaused(false);
+    }, ms);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (pauseTimerRef.current) {
+        window.clearTimeout(pauseTimerRef.current);
+      }
+    };
+  }, []);
+
   const scrollHorizontal = (direction: 'left' | 'right') => {
     const track = scrollTrackRef.current;
     if (!track) return;
+    temporarilyPause(950);
     const step = Math.min(460, track.clientWidth * 0.75);
+    const halfWidth = track.scrollWidth / 2;
+
+    if (direction === 'left' && track.scrollLeft < step && halfWidth > 0) {
+      track.scrollLeft += halfWidth;
+    }
+
     track.scrollBy({
       left: direction === 'left' ? -step : step,
       behavior: 'smooth',
@@ -314,14 +398,26 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
         <motion.div
           ref={scrollTrackRef}
           layout
+          onMouseEnter={() => {
+            if (viewMode === 'horizontal') setIsTrackPaused(true);
+          }}
+          onMouseLeave={() => {
+            if (viewMode === 'horizontal') setIsTrackPaused(false);
+          }}
+          onTouchStart={() => {
+            if (viewMode === 'horizontal') setIsTrackPaused(true);
+          }}
+          onTouchEnd={() => {
+            if (viewMode === 'horizontal') temporarilyPause(1400);
+          }}
           className={
             viewMode === 'horizontal'
-              ? 'mt-8 flex snap-x snap-mandatory items-end gap-6 overflow-x-auto pb-6'
+              ? 'mt-8 flex items-end gap-6 overflow-x-auto pb-6'
               : 'mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'
           }
         >
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, index) => {
+            {displayProjects.map(({ project, renderKey }, index) => {
               const isWideFeatured =
                 viewMode === 'grid' && activeCategory === 'All' && index === 0;
               const hasFailed = failedImages[project.id];
@@ -330,7 +426,7 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
 
               const wrapperClass =
                 viewMode === 'horizontal'
-                  ? `flex shrink-0 snap-start ${getHorizontalCardWidth(project.aspectRatio)}`
+                  ? `flex shrink-0 ${getHorizontalCardWidth(project.aspectRatio)}`
                   : `flex ${isWideFeatured ? 'md:col-span-2' : ''}`;
 
               const mediaAspectClass =
@@ -342,7 +438,7 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
 
               return (
                 <motion.div
-                  key={project.id}
+                  key={renderKey}
                   layout
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
