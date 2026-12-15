@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { Check, Download, Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/portfolioData';
+import { downloadResumePdf } from '../utils/resumePdf';
 
 const NAV_LINKS = [
   { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Work', href: '#work' },
+  { label: 'Projects', href: '#work' },
+  { label: 'Skills', href: '#skills' },
   { label: 'Process', href: '#process' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -14,6 +15,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -35,6 +37,12 @@ export function Navbar() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleResume = () => {
+    downloadResumePdf();
+    setDownloaded(true);
+    window.setTimeout(() => setDownloaded(false), 2200);
   };
 
   return (
@@ -60,7 +68,7 @@ export function Navbar() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setMobileOpen(false);
           }}
-          className="font-display text-2xl tracking-[0.08em] text-[#F5F5F5] transition-colors hover:text-[#FF6A00] whitespace-nowrap shrink-0"
+          className="font-display text-2xl tracking-[0.08em] text-[#F5F2EC] transition-colors hover:text-[#FF6A00] whitespace-nowrap shrink-0"
         >
           {SITE_CONFIG.brandName}
         </a>
@@ -75,7 +83,7 @@ export function Navbar() {
                 e.preventDefault();
                 handleNavClick(link.href);
               }}
-              className="group relative py-1 text-sm font-medium text-neutral-300 transition-colors hover:text-[#F5F5F5] whitespace-nowrap shrink-0"
+              className="group relative py-1 text-sm font-medium text-neutral-300 transition-colors hover:text-[#F5F2EC] whitespace-nowrap shrink-0"
             >
               {link.label}
               <span className="absolute right-0 bottom-0 left-0 h-[2px] origin-left scale-x-0 bg-[#FF6A00] transition-transform duration-200 ease-out group-hover:scale-x-100" />
@@ -83,23 +91,30 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile toggle */}
+        {/* Zone 3: 1 primary action (Download Resume) + mobile toggle */}
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('#contact');
-            }}
-            className="hidden rounded-lg bg-[#FF6A00] px-5 py-2.5 text-xs font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_24px_rgba(255,106,0,0.4)] md:inline-flex whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={handleResume}
+            className="hidden items-center gap-2 rounded-lg border border-[#FF6A00]/60 bg-[#171717] px-4 py-2 text-xs font-semibold text-[#F5F2EC] transition-all duration-200 hover:border-[#FF6A00] hover:bg-[#FF6A00] hover:text-[#080808] hover:shadow-[0_0_24px_rgba(255,106,0,0.4)] md:inline-flex whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Book an Edit
-          </a>
+            {downloaded ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                <span>Downloaded</span>
+              </>
+            ) : (
+              <>
+                <Download className="h-3.5 w-3.5 text-[#FF6A00] group-hover:text-current" />
+                <span>Download Resume</span>
+              </>
+            )}
+          </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F5F5F5] transition-colors hover:border-[#FF6A00] md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#262626] bg-[#171717] text-[#F5F2EC] transition-colors hover:border-[#FF6A00] md:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -125,16 +140,17 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick('#contact');
+            <button
+              type="button"
+              onClick={() => {
+                handleResume();
+                setMobileOpen(false);
               }}
-              className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#FF6A00] px-5 py-3 text-sm font-semibold text-[#080808] transition-colors hover:bg-[#FF8533]"
+              className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#FF6A00] px-5 py-3 text-sm font-semibold text-[#080808] transition-colors hover:bg-[#FF8533]"
             >
-              Book an Edit
-            </a>
+              <Download className="h-4 w-4" />
+              <span>Download Resume</span>
+            </button>
           </nav>
         </div>
       )}

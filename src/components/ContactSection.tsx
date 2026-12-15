@@ -197,9 +197,12 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
             className="flex flex-col justify-between lg:col-span-5"
           >
             <div>
-              <p className="text-sm font-medium text-[#FF6A00]">Get in Touch</p>
-              <h2 className="font-display mt-2 text-5xl tracking-wide text-[#F5F5F5] sm:text-6xl">
-                {SITE_CONFIG.contact.heading}
+              <p className="font-mono text-xs tracking-widest text-[#FF6A00]">
+                EVERY FRAME HAS A STORY.
+              </p>
+              <h2 className="font-display mt-2 text-5xl leading-[0.92] tracking-wide text-[#F5F2EC] sm:text-6xl">
+                LET&apos;S CREATE SOMETHING{' '}
+                <span className="text-[#FF6A00]">UNFORGETTABLE.</span>
               </h2>
               <p className="mt-3 text-lg text-neutral-300">{SITE_CONFIG.contact.subtitle}</p>
               <p className="mt-3 text-sm leading-relaxed text-neutral-400">
@@ -558,6 +561,126 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
             </div>
           </motion.div>
         </div>
+
+        {/* Website Outro: Final Curved Loop & Realistic Rotating 35mm Metallic Film Reel */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-20 flex flex-col items-center justify-between gap-8 rounded-2xl border border-[#222222] bg-[#0B0B0B]/80 px-7 py-8 backdrop-blur-sm sm:flex-row lg:px-10"
+        >
+          <div className="max-w-xl text-center sm:text-left">
+            <p className="font-mono text-xs tracking-[0.22em] text-[#FF6A00]">
+              FINAL REEL // END CREDITS
+            </p>
+            <p className="font-display mt-2 text-3xl tracking-wide text-[#F5F2EC] sm:text-4xl">
+              EVERY FRAME HAS A STORY.
+            </p>
+            <p className="font-display mt-0.5 text-2xl tracking-wide text-[#FF6A00] sm:text-3xl">
+              LET&apos;S CREATE SOMETHING UNFORGETTABLE.
+            </p>
+          </div>
+
+          {/* Realistic Brushed Metal & Orange 35mm Cinema Film Reel Object */}
+          <div className="relative flex h-36 w-36 shrink-0 items-center justify-center sm:h-44 sm:w-44">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full bg-[#FF6A00]/20 blur-2xl"
+            />
+            <motion.svg
+              viewBox="0 0 220 220"
+              animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+              className="relative z-10 h-full w-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.9)]"
+              aria-label="Rotating 35mm cinema film reel"
+            >
+              <defs>
+                <radialGradient id="reel-metal-grad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stopColor="#6E6E76" />
+                  <stop offset="45%" stopColor="#2B2B30" />
+                  <stop offset="100%" stopColor="#0E0E10" />
+                </radialGradient>
+                <radialGradient id="reel-film-spool" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#0A0A0B" />
+                  <stop offset="70%" stopColor="#1A120B" />
+                  <stop offset="100%" stopColor="#080808" />
+                </radialGradient>
+              </defs>
+
+              {/* Outer Brushed Steel Flange */}
+              <circle
+                cx="110"
+                cy="110"
+                r="102"
+                fill="url(#reel-metal-grad)"
+                stroke="#FF6A00"
+                strokeOpacity="0.55"
+                strokeWidth="2"
+              />
+              {/* Wound Celluloid Film Roll Visible Underneath */}
+              <circle cx="110" cy="110" r="88" fill="url(#reel-film-spool)" />
+              <circle
+                cx="110"
+                cy="110"
+                r="82"
+                fill="none"
+                stroke="#FF6A00"
+                strokeOpacity="0.22"
+                strokeWidth="1"
+                strokeDasharray="6 6"
+              />
+
+              {/* Outer Flange Plate with 6 Cutout Holes */}
+              <circle
+                cx="110"
+                cy="110"
+                r="94"
+                fill="none"
+                stroke="#45454C"
+                strokeWidth="10"
+              />
+              {[0, 60, 120, 180, 240, 300].map((deg) => {
+                const rad = (deg * Math.PI) / 180;
+                const cx = 110 + Math.cos(rad) * 58;
+                const cy = 110 + Math.sin(rad) * 58;
+                return (
+                  <g key={deg}>
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r="17"
+                      fill="#0D0D0F"
+                      stroke="#55555E"
+                      strokeWidth="1.5"
+                    />
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r="14"
+                      fill="none"
+                      stroke="#FF6A00"
+                      strokeOpacity="0.25"
+                      strokeWidth="1"
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Center Anodized Orange Hub */}
+              <circle
+                cx="110"
+                cy="110"
+                r="26"
+                fill="#17171A"
+                stroke="#FF6A00"
+                strokeWidth="2.5"
+              />
+              <circle cx="110" cy="110" r="14" fill="#FF6A00" />
+              <circle cx="110" cy="110" r="5" fill="#080808" />
+            </motion.svg>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -1,14 +1,18 @@
-import { Instagram, Linkedin, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUp, Instagram, Linkedin, Mail, MessageCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../data/portfolioData';
 
 export function Footer() {
   const year = new Date().getFullYear();
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer className="border-t border-[#171717] bg-[#080808] py-12">
+    <footer className="relative z-10 border-t border-[#171717] bg-[#080808]/95 py-12 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center lg:px-10">
         <div>
-          <p className="font-display text-2xl tracking-[0.08em] text-[#F5F5F5]">
+          <p className="font-display text-2xl tracking-[0.08em] text-[#F5F2EC]">
             {SITE_CONFIG.brandName}
           </p>
           <p className="mt-1 text-sm text-neutral-400">{SITE_CONFIG.tagline}</p>
@@ -49,6 +53,15 @@ export function Footer() {
           >
             <Linkedin className="h-4 w-4" />
           </a>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-[#FF6A00] text-[#080808] shadow-[0_0_20px_rgba(255,106,0,0.4)] transition-transform hover:scale-105 hover:bg-[#FF8533] cursor-pointer"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </button>
         </div>
       </div>
 

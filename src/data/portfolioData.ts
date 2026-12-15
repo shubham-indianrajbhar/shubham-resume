@@ -16,17 +16,19 @@
 
 export type PortfolioCategory =
   | 'All'
+  | 'Commercial Advertisements'
+  | 'Instagram Reels'
+  | 'YouTube Videos'
   | 'Cinematic Edits'
-  | 'Commercial Ads'
-  | 'Reels'
-  | 'YouTube'
-  | 'Motion Graphics';
+  | 'Motion Graphics'
+  | 'Promotional Videos';
 
 export interface PortfolioProject {
   id: string;
   title: string;
   category: Exclude<PortfolioCategory, 'All'>;
   duration: string;
+  aspectRatio: '16:9' | '9:16' | '1:1';
   aspectLabel: string;
   year: string;
   clientOrType: string;
@@ -35,8 +37,8 @@ export interface PortfolioProject {
   /** Replace with your own image path (e.g. "/images/my-thumb.jpg") or keep generated still */
   thumbnailUrl?: string;
   /** Optional custom visual style when no static thumbnail is used */
-  visualVariant?: 'reel-kinetic' | 'reel-speedramp' | 'youtube-story';
-  /** Replace with MP4 URL ("/videos/edit.mp4"), YouTube URL, or Vimeo URL */
+  visualVariant?: 'reel-kinetic' | 'reel-speedramp' | 'youtube-story' | 'promo-square';
+  /** Replace with MP4 URL ("/videos/edit.mp4"), YouTube URL, Instagram Reel, or Vimeo URL */
   videoUrl: string;
   /** Accent tint for the built-in interactive preview canvas */
   previewPalette: {
@@ -78,18 +80,19 @@ export interface SoftwareSkill {
   role: string;
   focusAreas: string[];
   accentTint: string;
-  workflowStyle: 'timeline' | 'keyframes' | 'compositing' | 'vector';
+  workflowStyle: 'timeline' | 'keyframes' | 'compositing' | 'editing' | 'sound' | 'color';
 }
 
 export const SITE_CONFIG = {
   brandName: 'SHUBHAM RAJBHAR',
   initials: 'SR',
   role: 'Video Editor & Motion Graphics Designer',
-  tagline: 'Crafting stories, one frame at a time.',
+  tagline: 'Every frame cut with intention.',
   hero: {
-    kicker: 'Shubham Rajbhar · Video Editor & Motion Graphics Designer',
-    headline: 'I Turn Raw Footage Into Cinematic Stories.',
-    subtitle: 'Video Editor | Motion Graphics | Creative Storytelling',
+    kicker: 'SHUBHAM RAJBHAR · VIDEO EDITOR',
+    headline: 'SHOWREEL',
+    subHeadline: 'I Turn Raw Footage Into Cinematic Stories.',
+    subtitle: 'Video Editor · Motion Graphics · Sound & Color Storytelling',
     primaryCta: 'View My Work',
     secondaryCta: 'Contact Me',
   },
@@ -101,33 +104,33 @@ export const SITE_CONFIG = {
         id: 'intro',
         number: '01',
         label: 'Introduction',
-        title: 'Story-First Video Editor',
-        body: "I'm Shubham Rajbhar, a freelance video editor and motion graphics designer driven by rhythm, visual tension, and clean storytelling. Every cut has a purpose—whether it is holding a pause for emotional weight or locking a kinetic transition straight onto the downbeat.",
+        title: 'Personal Introduction',
+        body: "I'm Shubham Rajbhar, a freelance video editor and motion graphics designer driven by rhythm, visual tension, and clean storytelling. Every cut has a purpose—whether holding a pause for emotional weight or locking a transition straight onto the beat.",
         highlight: 'Focused on narrative clarity & frame-accurate rhythm',
       },
       {
-        id: 'approach',
+        id: 'philosophy',
         number: '02',
-        label: 'Creative Approach',
-        title: 'Pacing, Sound & Visual Flow',
-        body: 'I treat every timeline—from fast-paced vertical reels to atmospheric short edits—as a studio-grade production. Layering subtle foley, risers, clean dialogue balance, and moody color contrast makes raw footage feel cohesive and unforgettable.',
-        highlight: 'Sound design + color mood built directly into the cut',
+        label: 'Philosophy',
+        title: 'Creative Philosophy',
+        body: 'Great editing should feel invisible yet unforgettable. Before touching the first cut, I map the emotional arc, audience attention curve, and sound bed so every scene earns its screen time without empty filler.',
+        highlight: 'Story first · Emotion over noise · Purposeful pacing',
       },
       {
-        id: 'interests',
+        id: 'style',
         number: '03',
-        label: 'Editing Interests',
-        title: 'Motion Design & Spec Cuts',
-        body: 'Outside client edits, I love experimenting with kinetic typography in After Effects, speed-ramp transitions, product commercial pacing, and high-retention YouTube storytelling structures.',
-        highlight: 'Premiere Pro · After Effects · Kinetic Motion',
+        label: 'Editing Style',
+        title: 'My Editing Style',
+        body: 'I blend rhythmic match cuts, After Effects kinetic typography, speed-ramp transitions, layered foley sound design, and warm film-inspired contrast so raw footage feels polished and studio-grade.',
+        highlight: 'Premiere Pro · After Effects · Kinetic Motion & SFX',
       },
       {
         id: 'journey',
         number: '04',
-        label: 'Current Journey',
-        title: 'Building & Collaborating',
-        body: 'As an emerging editor actively building my portfolio, I am continuously refining my craft, studying cinema language daily, and partnering with creators, founders, and brands who value attention to detail.',
-        highlight: 'Open for freelance projects & creator retainers',
+        label: 'Journey',
+        title: 'Current Journey',
+        body: 'As an independent video editor actively expanding my portfolio, I study cinema language daily and collaborate with creators, founders, and brands ready to elevate how their stories are experienced.',
+        highlight: 'Available for freelance edits & creative retainers',
       },
     ] as AboutChapter[],
     paragraphs: [
@@ -140,6 +143,7 @@ export const SITE_CONFIG = {
     title: '2026 Editing & Motion Showreel',
     category: 'Cinematic Edits' as const,
     duration: '01:12',
+    aspectRatio: '16:9' as const,
     aspectLabel: '2.39:1 Anamorphic',
     year: '2026',
     clientOrType: 'Personal Showreel',
@@ -154,10 +158,9 @@ export const SITE_CONFIG = {
       secondary: '#1C1917',
     },
   },
-  // Replace placeholder handles below whenever needed
   contact: {
-    heading: "LET'S CREATE SOMETHING TOGETHER.",
-    subtitle: 'Have a raw concept or footage ready to cut? Let’s turn it into a story.',
+    heading: "LET'S CREATE SOMETHING UNFORGETTABLE.",
+    subtitle: 'Have raw footage or a visual concept ready to cut? Let’s craft it frame by frame.',
     web3formsAccessKey: '98c81623-92f1-43ad-a747-f49c0173392b',
     email: 'Shubh.raj.3470@gmail.com',
     whatsappNumber: '919867673470',
@@ -172,11 +175,12 @@ export const SITE_CONFIG = {
 
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'All',
-  'Commercial Ads',
-  'Reels',
-  'YouTube',
-  'Motion Graphics',
+  'Commercial Advertisements',
+  'Instagram Reels',
+  'YouTube Videos',
   'Cinematic Edits',
+  'Motion Graphics',
+  'Promotional Videos',
 ];
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
@@ -185,6 +189,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     title: 'Midnight Apex — Automotive Spec Film',
     category: 'Cinematic Edits',
     duration: '01:45',
+    aspectRatio: '16:9',
     aspectLabel: '16:9 Cinema',
     year: '2026',
     clientOrType: 'Spec Concept Cut',
@@ -198,12 +203,13 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: 'chronograph-noir',
-    title: 'Obsidian Chrono — Product Launch Ad',
-    category: 'Commercial Ads',
+    title: 'Obsidian Chrono — Commercial Ad',
+    category: 'Commercial Advertisements',
     duration: '00:30',
+    aspectRatio: '16:9',
     aspectLabel: '16:9 Commercial',
     year: '2026',
-    clientOrType: 'Brand Spec Spot',
+    clientOrType: 'Commercial Spec Spot',
     description:
       'High-contrast 30-second commercial edit highlighting precision macro shots, crisp typography reveals, and tactile sound hits.',
     toolsUsed: ['Premiere Pro', 'After Effects', 'Photoshop'],
@@ -213,12 +219,13 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   },
   {
     id: 'kinetic-brand-reel',
-    title: 'Kinetic Hook — Creator Retention Reel',
-    category: 'Reels',
+    title: 'Kinetic Hook — Retention Reel',
+    category: 'Instagram Reels',
     duration: '00:38',
+    aspectRatio: '9:16',
     aspectLabel: '9:16 Vertical',
     year: '2026',
-    clientOrType: 'Instagram Reel / Short',
+    clientOrType: 'Instagram Reel',
     description:
       'High-retention vertical edit engineered around a 1.5-second visual hook, animated captions, and crisp whip-pan sound transitions.',
     toolsUsed: ['Premiere Pro', 'After Effects'],
@@ -231,6 +238,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     title: 'Monolith Identity — Motion Title Pack',
     category: 'Motion Graphics',
     duration: '00:42',
+    aspectRatio: '16:9',
     aspectLabel: '16:9 Motion',
     year: '2026',
     clientOrType: 'Motion Design Study',
@@ -246,6 +254,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     title: 'Amber Pulse — Performance Music Cut',
     category: 'Cinematic Edits',
     duration: '02:10',
+    aspectRatio: '16:9',
     aspectLabel: '16:9 Music Cut',
     year: '2026',
     clientOrType: 'Cinematic Edit',
@@ -259,8 +268,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'youtube-creator-doc',
     title: 'Behind The Lens — YouTube Story Cut',
-    category: 'YouTube',
+    category: 'YouTube Videos',
     duration: '08:24',
+    aspectRatio: '16:9',
     aspectLabel: '16:9 YouTube',
     year: '2026',
     clientOrType: 'Long-Form YouTube Edit',
@@ -272,13 +282,30 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     previewPalette: { primary: '#FF6A00', secondary: '#141414' },
   },
   {
+    id: 'social-launch-promo',
+    title: 'Studio Drop — Square Brand Promo',
+    category: 'Promotional Videos',
+    duration: '00:28',
+    aspectRatio: '1:1',
+    aspectLabel: '1:1 Square Promo',
+    year: '2026',
+    clientOrType: 'Social Product Promo',
+    description:
+      'Punchy 1:1 square campaign edit tailored for social feeds with bold kinetic typography, product reveals, and sub-bass audio hits.',
+    toolsUsed: ['Premiere Pro', 'After Effects'],
+    visualVariant: 'promo-square',
+    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
+    previewPalette: { primary: '#FF6A00', secondary: '#141414' },
+  },
+  {
     id: 'urban-sprint-short',
-    title: 'Velocity Cut — Speed-Ramp Lifestyle Short',
-    category: 'Reels',
+    title: 'Velocity Cut — Speed-Ramp Reel',
+    category: 'Instagram Reels',
     duration: '00:24',
+    aspectRatio: '9:16',
     aspectLabel: '9:16 Vertical',
     year: '2026',
-    clientOrType: 'YouTube Short / Reel',
+    clientOrType: 'Instagram Reel / Short',
     description:
       'Frame-accurate speed ramping, optical flow transitions, and punchy riser audio designed for mobile-first engagement.',
     toolsUsed: ['Premiere Pro', 'After Effects'],
@@ -348,37 +375,44 @@ export const SERVICES_LIST: ServiceItem[] = [
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',
-    title: 'Understanding the Vision',
+    title: 'Concept',
     description:
-      'Reviewing your raw footage, target audience, brand tone, and reference style so every creative choice has clear direction.',
+      'Aligning on the creative goal, target audience, mood, and footage audit so every edit choice begins with intention.',
     timecode: '00:00:00:00',
   },
   {
     number: '02',
-    title: 'Planning the Edit',
+    title: 'Storyboarding',
     description:
-      'Organizing selects, building the story spine, locking music tempo, and mapping key visual hooks before cutting.',
-    timecode: '00:08:14:00',
+      'Structuring narrative beats, locking music tempo, organizing selects, and mapping visual hooks before cutting.',
+    timecode: '00:08:12:00',
   },
   {
     number: '03',
-    title: 'Editing & Motion Design',
+    title: 'Editing',
     description:
-      'Assembling the rhythmic cut, crafting seamless transitions, and animating custom After Effects titles and overlays.',
-    timecode: '00:24:09:12',
+      'Assembling the rhythmic timeline, framing match cuts, and sculpting pacing for maximum flow and retention.',
+    timecode: '00:22:18:08',
   },
   {
     number: '04',
-    title: 'Color Grading & Sound',
+    title: 'Motion Graphics',
     description:
-      'Shaping cinematic contrast and skin-tone balance while layering foley, risers, and clean broadcast-ready audio.',
-    timecode: '00:42:18:20',
+      'Animating custom After Effects title reveals, speed ramps, clean lower thirds, and kinetic graphic accents.',
+    timecode: '00:36:04:16',
   },
   {
     number: '05',
+    title: 'Sound Design',
+    description:
+      'Layering foley, risers, whooshes, dialogue mastering, and subtle atmosphere alongside balanced cinematic color.',
+    timecode: '00:48:20:10',
+  },
+  {
+    number: '06',
     title: 'Final Delivery',
     description:
-      'Refining feedback rounds and exporting crisp, platform-optimized masters ready for YouTube, Reels, or commercial release.',
+      'Polishing feedback revisions and exporting crisp masters tailored for YouTube, Reels, Cinema, and Ad placements.',
     timecode: '01:00:00:00',
   },
 ];
@@ -389,7 +423,7 @@ export const SOFTWARE_SKILLS: SoftwareSkill[] = [
     code: 'Pr',
     name: 'Adobe Premiere Pro',
     role: 'Primary NLE & Assembly',
-    focusAreas: ['Narrative Pacing', 'Multi-Track Audio Sync', 'Lumetri Color Workflows'],
+    focusAreas: ['Multi-Track Narrative Pacing', 'Frame-Accurate Cutting', 'Audio & Lumetri Sync'],
     accentTint: '#9999FF',
     workflowStyle: 'timeline',
   },
@@ -397,27 +431,45 @@ export const SOFTWARE_SKILLS: SoftwareSkill[] = [
     id: 'after-effects',
     code: 'Ae',
     name: 'Adobe After Effects',
-    role: 'Motion Graphics & Compositing',
-    focusAreas: ['Kinetic Typography', 'Speed Ramps & Graph Editor', 'Custom Transitions'],
+    role: 'Compositing & Keyframe Rigging',
+    focusAreas: ['Speed Graph Transitions', 'Custom Expression Motion', 'Masking & Visual Polish'],
     accentTint: '#9999FF',
     workflowStyle: 'keyframes',
   },
   {
-    id: 'photoshop',
-    code: 'Ps',
-    name: 'Adobe Photoshop',
-    role: 'Asset Prep & Thumbnails',
-    focusAreas: ['Layer Separation', 'Plate Cleanup', 'High-Contrast Thumbnails'],
-    accentTint: '#31A8FF',
+    id: 'motion-graphics',
+    code: 'MG',
+    name: 'Motion Graphics',
+    role: 'Dynamic Visual Systems',
+    focusAreas: ['Kinetic Typography', 'Brand Title Packs', 'UI & Callout Animation'],
+    accentTint: '#FF6A00',
     workflowStyle: 'compositing',
   },
   {
-    id: 'illustrator',
-    code: 'Ai',
-    name: 'Adobe Illustrator',
-    role: 'Vector Graphics & Brand Shapes',
-    focusAreas: ['Clean Vector Logos', 'Motion-Ready Paths', 'Minimalist Icons'],
-    accentTint: '#FF9A00',
-    workflowStyle: 'vector',
+    id: 'video-editing',
+    code: 'VE',
+    name: 'Video Editing',
+    role: 'Narrative & Retention Flow',
+    focusAreas: ['Hook Engineering', 'Match-Action Cuts', 'Short & Long-Form Storytelling'],
+    accentTint: '#F5F2EC',
+    workflowStyle: 'editing',
+  },
+  {
+    id: 'sound-design',
+    code: 'FX',
+    name: 'Sound Design',
+    role: 'Rhythm & Sonic Depth',
+    focusAreas: ['Foley & Impact Risers', 'Dialogue Clarity Mixing', 'Beat-Locked Audio Beds'],
+    accentTint: '#FF8533',
+    workflowStyle: 'sound',
+  },
+  {
+    id: 'color-grading',
+    code: 'CG',
+    name: 'Color Grading',
+    role: 'Mood & Film Contrast',
+    focusAreas: ['Shot Matching', 'Skin-Tone Balance', 'Warm Tungsten Film Looks'],
+    accentTint: '#FF6A00',
+    workflowStyle: 'color',
   },
 ];

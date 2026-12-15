@@ -9,6 +9,7 @@
   --color-cinema-charcoal: #171717;
   --color-cinema-surface: #121212;
   --color-cinema-border: #262626;
+  --color-cinema-ivory: #F5F2EC;
   --color-cinema-orange: #FF6A00;
   --color-cinema-orange-hover: #FF8533;
 }
@@ -16,14 +17,15 @@
 @layer base {
   html {
     background-color: #080808;
-    color: #F5F5F5;
+    color: #F5F2EC;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #080808;
+    color: #F5F2EC;
     letter-spacing: 0.01em;
   }
 
@@ -38,7 +40,7 @@
   }
 }
 
-/* Smooth marquee animation for cinema divider */
+/* Smooth horizontal filmstrip marquee */
 @keyframes cinema-marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -48,17 +50,96 @@
   }
 }
 
+@keyframes cinema-marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Vertical side film reel motion for full-bleed hero margins */
+@keyframes cinema-vertical-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes cinema-vertical-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes film-grain-shift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  50% {
+    transform: translate3d(1%, -2%, 0);
+  }
+  75% {
+    transform: translate3d(2%, 2%, 0);
+  }
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-cinema-marquee {
   display: flex;
   width: max-content;
-  animation: cinema-marquee 32s linear infinite;
+  animation: cinema-marquee 34s linear infinite;
+}
+
+.animate-cinema-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: cinema-marquee-reverse 38s linear infinite;
+}
+
+.animate-vertical-up {
+  animation: cinema-vertical-up 24s linear infinite;
+}
+
+.animate-vertical-down {
+  animation: cinema-vertical-down 24s linear infinite;
+}
+
+.animate-film-grain {
+  animation: film-grain-shift 0.8s steps(3) infinite;
+}
+
+.animate-slow-spin {
+  animation: slow-spin 42s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-cinema-marquee {
+  .animate-cinema-marquee,
+  .animate-cinema-marquee-reverse,
+  .animate-vertical-up,
+  .animate-vertical-down,
+  .animate-film-grain,
+  .animate-slow-spin {
     animation: none;
   }
 }
@@ -66,6 +147,7 @@
 /* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {

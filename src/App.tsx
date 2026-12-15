@@ -6,8 +6,11 @@
 import { useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
+import { CinemaAtmosphere } from './components/CinemaAtmosphere';
 import { ContactSection } from './components/ContactSection';
 import { CursorGlow } from './components/CursorGlow';
+import { FilmstripReel } from './components/FilmstripReel';
+import { FloatingDeck3D } from './components/FloatingDeck3D';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
@@ -16,6 +19,7 @@ import { Preloader } from './components/Preloader';
 import { ProcessSection } from './components/ProcessSection';
 import { ServicesSection } from './components/ServicesSection';
 import { SkillsSection } from './components/SkillsSection';
+import { VerticalFilmReelScroll } from './components/VerticalFilmReelScroll';
 import { VideoModal } from './components/VideoModal';
 import { PortfolioProject } from './data/portfolioData';
 
@@ -33,19 +37,25 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#080808] text-[#F5F5F5]">
+      <div className="relative min-h-screen overflow-x-clip bg-[#080808] text-[#F5F2EC]">
+        <CinemaAtmosphere />
         <Preloader />
         <CursorGlow />
         <Navbar />
+        <VerticalFilmReelScroll />
 
-        <main>
-          <HeroSection onPlayShowreel={(project) => setActiveProject(project)} />
-          <AboutSection />
-          <ServicesSection onSelectService={handleSelectService} />
-          <PortfolioSection onSelectProject={(project) => setActiveProject(project)} />
-          <ProcessSection />
-          <SkillsSection />
-          <ContactSection preselectedService={selectedService} />
+        <main className="relative z-10">
+          <div className="relative z-10">
+            <HeroSection onPlayShowreel={(project) => setActiveProject(project)} />
+            <FloatingDeck3D onSelectProject={(project) => setActiveProject(project)} />
+            <FilmstripReel onSelectProject={(project) => setActiveProject(project)} />
+            <PortfolioSection onSelectProject={(project) => setActiveProject(project)} />
+            <AboutSection />
+            <ServicesSection onSelectService={handleSelectService} />
+            <SkillsSection />
+            <ProcessSection />
+            <ContactSection preselectedService={selectedService} />
+          </div>
         </main>
 
         <Footer />
