@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Film, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { ExternalLink, Film, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { PortfolioProject } from '../data/portfolioData';
+import {
+  extractYouTubeId,
+  getYouTubePlayerEmbedUrl,
+  isYouTubeShortsUrl,
+} from '../utils/youtube';
 
 interface VideoModalProps {
   project: PortfolioProject | null;
@@ -14,14 +19,12 @@ function getEmbedUrl(url: string): { type: 'iframe' | 'video' | 'preview'; src?:
     return { type: 'preview' };
   }
 
-  // YouTube
-  const ytMatch = trimmed.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-  );
-  if (ytMatch && ytMatch[1]) {
+  // YouTube / YouTube Shorts
+  const ytEmbed = getYouTubePlayerEmbedUrl(trimmed);
+  if (ytEmbed) {
     return {
       type: 'iframe',
-      src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+      src: ytEmbed,
     };
   }
 
@@ -166,30 +169,40 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
             </div>
 
             {/* Video Stage */}
-            <div className="relative aspect-video w-full overflow-hidden bg-[#080808]">
+            <div className="relative flex w-full items-center justify-center overflow-hidden bg-[#080808]">
               {media.type === 'iframe' && media.src && (
-                <iframe
-                  src={media.src}
-                  title={project.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
+                <div
+                  className={
+                    isYouTubeShortsUrl(project.videoUrl)
+                      ? 'aspect-[9/16] w-full max-w-[360px] max-h-[75vh]'
+                      : 'aspect-video w-full'
+                  }
+                >
+                  <iframe
+                    src={media.src}
+                    title={project.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
               )}
 
               {media.type === 'video' && media.src && (
-                <video
-                  src={media.src}
-                  controls
-                  autoPlay
-                  playsInline
-                  poster={project.thumbnailUrl}
-                  className="h-full w-full bg-black object-contain"
-                />
+                <div className="aspect-video w-full">
+                  <video
+                    src={media.src}
+                    controls
+                    autoPlay
+                    playsInline
+                    poster={project.thumbnailUrl}
+                    className="h-full w-full bg-black object-contain"
+                  />
+                </div>
               )}
 
               {media.type === 'preview' && (
-                <div className="relative flex h-full w-full flex-col justify-between overflow-hidden">
+                <div className="relative flex aspect-video w-full flex-col justify-between overflow-hidden">
                   {/* Visual Reel Canvas */}
                   {project.thumbnailUrl && !imgError ? (
                     <img
@@ -293,9 +306,22 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
               <p className="max-w-2xl text-sm leading-relaxed text-neutral-300">
                 {project.description}
               </p>
-              <div className="text-xs text-neutral-400 shrink-0">
-                <span className="text-neutral-500">Tools: </span>
-                <span className="text-neutral-200">{project.toolsUsed.join(' · ')}</span>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-400 shrink-0">
+                <div>
+                  <span className="text-neutral-500">Tools: </span>
+                  <span className="text-neutral-200">{project.toolsUsed.join(' · ')}</span>
+                </div>
+                {extractYouTubeId(project.videoUrl) && (
+                  <a
+                    href={project.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#171717] px-3 py-1.5 font-medium text-neutral-200 transition-colors hover:border-[#FF6A00] hover:text-[#FF6A00]"
+                  >
+                    <span>Open on YouTube</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           </motion.div>

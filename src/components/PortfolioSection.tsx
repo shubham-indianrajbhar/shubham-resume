@@ -15,6 +15,7 @@ import {
   PortfolioCategory,
   PortfolioProject,
 } from '../data/portfolioData';
+import { getYouTubePreviewEmbedUrl, getYouTubeThumbnailUrl } from '../utils/youtube';
 import { TiltCard3D } from './TiltCard3D';
 
 interface PortfolioSectionProps {
@@ -187,12 +188,25 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All');
   const [viewMode, setViewMode] = useState<'horizontal' | 'grid'>('horizontal');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [activePreviewId, setActivePreviewId] = useState<string | null>(null);
   const [isTrackPaused, setIsTrackPaused] = useState(false);
+  const [fallbackImages, setFallbackImages] = useState<Record<string, boolean>>({});
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const scrollPosRef = useRef(0);
   const pauseTimerRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!hoveredId || prefersReducedMotion) {
+      setActivePreviewId(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setActivePreviewId(hoveredId);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [hoveredId, prefersReducedMotion]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') {
@@ -421,8 +435,14 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
               const isWideFeatured =
                 viewMode === 'grid' && activeCategory === 'All' && index === 0;
               const hasFailed = failedImages[project.id];
+              const useFallbackThumb = fallbackImages[project.id];
               const isHovered = hoveredId === project.id;
+              const isPreviewActive = activePreviewId === project.id;
               const hasDirectVideo = isDirectVideoFile(project.videoUrl);
+              const ytPreviewUrl = getYouTubePreviewEmbedUrl(project.videoUrl);
+              const resolvedThumb = useFallbackThumb
+                ? getYouTubeThumbnailUrl(project.videoUrl, 'hqdefault') || project.thumbnailUrl
+                : project.thumbnailUrl;
 
               const wrapperClass =
                 viewMode === 'horizontal'
@@ -459,7 +479,7 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
                         {isHovered && hasDirectVideo ? (
                           <video
                             src={project.videoUrl}
-                            poster={project.thumbnailUrl}
+                            poster={resolvedThumb}
                             autoPlay
                             muted
                             loop
@@ -467,15 +487,19 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
                             preload="none"
                             className="h-full w-full object-cover"
                           />
-                        ) : project.thumbnailUrl && !hasFailed ? (
+                        ) : resolvedThumb && !hasFailed ? (
                           <img
-                            src={project.thumbnailUrl}
+                            src={resolvedThumb}
                             alt={project.title}
                             loading="lazy"
                             referrerPolicy="no-referrer"
-                            onError={() =>
-                              setFailedImages((prev) => ({ ...prev, [project.id]: true }))
-                            }
+                            onError={() => {
+                              if (!useFallbackThumb && getYouTubeThumbnailUrl(project.videoUrl, 'hqdefault')) {
+                                setFallbackImages((prev) => ({ ...prev, [project.id]: true }));
+                              } else {
+                                setFailedImages((prev) => ({ ...prev, [project.id]: true }));
+                              }
+                            }}
                             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                           />
                         ) : project.visualVariant ? (
@@ -491,6 +515,15 @@ export function PortfolioSection({ onSelectProject }: PortfolioSectionProps) {
                               {project.title}
                             </p>
                           </div>
+                        )}
+
+                        {isPreviewActive && ytPreviewUrl && (
+                          <iframe
+                            src={ytPreviewUrl}
+                            title={`${project.title} preview`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            className="pointer-events-none absolute inset-0 h-full w-full scale-[1.18] border-0"
+                          />
                         )}
 
                         <div

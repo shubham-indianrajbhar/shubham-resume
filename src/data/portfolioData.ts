@@ -13,6 +13,7 @@
  *    cinematic preview reel inside the player modal.
  * ============================================================================
  */
+import { getYouTubeThumbnailUrl } from '../utils/youtube';
 
 export type PortfolioCategory =
   | 'All'
@@ -185,133 +186,135 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'midnight-apex',
-    title: 'Midnight Apex — Automotive Spec Film',
+    id: 'realestate-cinematic-tour',
+    title: 'Real Estate Showcase — Cinematic Tour',
     category: 'Cinematic Edits',
-    duration: '01:45',
+    duration: '01:00',
     aspectRatio: '16:9',
     aspectLabel: '16:9 Cinema',
     year: '2026',
-    clientOrType: 'Spec Concept Cut',
+    clientOrType: 'Real Estate Edit',
     description:
-      'Atmospheric night-drive narrative combining engine foley layering, speed-ramped tunnel sequences, and warm tungsten color grading.',
+      'Atmospheric architectural edit combining smooth speed ramps, warm color balance, and rhythmic audio transitions.',
     toolsUsed: ['Premiere Pro', 'After Effects'],
-    thumbnailUrl: '/src/assets/images/portfolio_cinematic_edit_1797333675687.jpg',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtu.be/R7gIOnyH_HQ') ||
+      '/src/assets/images/portfolio_cinematic_edit_1797333675687.jpg',
+    videoUrl: 'https://youtu.be/R7gIOnyH_HQ',
     previewPalette: { primary: '#FF6A00', secondary: '#0F172A' },
     featured: true,
   },
   {
-    id: 'chronograph-noir',
-    title: 'Obsidian Chrono — Commercial Ad',
-    category: 'Commercial Advertisements',
-    duration: '00:30',
-    aspectRatio: '16:9',
-    aspectLabel: '16:9 Commercial',
-    year: '2026',
-    clientOrType: 'Commercial Spec Spot',
-    description:
-      'High-contrast 30-second commercial edit highlighting precision macro shots, crisp typography reveals, and tactile sound hits.',
-    toolsUsed: ['Premiere Pro', 'After Effects', 'Photoshop'],
-    thumbnailUrl: '/src/assets/images/portfolio_commercial_ad_1797333677257.jpg',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
-    previewPalette: { primary: '#FF6A00', secondary: '#171717' },
-  },
-  {
-    id: 'kinetic-brand-reel',
-    title: 'Kinetic Hook — Retention Reel',
-    category: 'Instagram Reels',
-    duration: '00:38',
-    aspectRatio: '9:16',
-    aspectLabel: '9:16 Vertical',
-    year: '2026',
-    clientOrType: 'Instagram Reel',
-    description:
-      'High-retention vertical edit engineered around a 1.5-second visual hook, animated captions, and crisp whip-pan sound transitions.',
-    toolsUsed: ['Premiere Pro', 'After Effects'],
-    visualVariant: 'reel-kinetic',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
-    previewPalette: { primary: '#FF6A00', secondary: '#262626' },
-  },
-  {
-    id: 'obsidian-ribbons',
-    title: 'Monolith Identity — Motion Title Pack',
+    id: 'motion-graphics-edit',
+    title: 'Kinetic Motion — Visual Graphics Cut',
     category: 'Motion Graphics',
-    duration: '00:42',
+    duration: '00:45',
     aspectRatio: '16:9',
     aspectLabel: '16:9 Motion',
     year: '2026',
-    clientOrType: 'Motion Design Study',
+    clientOrType: 'Motion Graphics',
     description:
-      'Clean geometric title system, custom easing curves, and matte-obsidian animated lower thirds built in After Effects.',
-    toolsUsed: ['After Effects', 'Illustrator'],
-    thumbnailUrl: '/src/assets/images/portfolio_motion_graphics_1797333676406.jpg',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
+      'Custom After Effects keyframe compositing, smooth graph-editor easing, and clean typographic transitions synced to beat.',
+    toolsUsed: ['After Effects', 'Premiere Pro'],
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtu.be/aI_yxK0D6Q8') ||
+      '/src/assets/images/portfolio_motion_graphics_1797333676406.jpg',
+    videoUrl: 'https://youtu.be/aI_yxK0D6Q8',
     previewPalette: { primary: '#FF6A00', secondary: '#0A0A0A' },
   },
   {
-    id: 'amber-pulse',
-    title: 'Amber Pulse — Performance Music Cut',
-    category: 'Cinematic Edits',
-    duration: '02:10',
-    aspectRatio: '16:9',
-    aspectLabel: '16:9 Music Cut',
-    year: '2026',
-    clientOrType: 'Cinematic Edit',
-    description:
-      'Beat-locked rhythmic montage pairing silhouette lighting, match-action cuts, and analog film texture overlays.',
-    toolsUsed: ['Premiere Pro', 'After Effects'],
-    thumbnailUrl: '/src/assets/images/portfolio_creative_edit_1797333678363.jpg',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
-    previewPalette: { primary: '#FF6A00', secondary: '#291509' },
-  },
-  {
-    id: 'youtube-creator-doc',
-    title: 'Behind The Lens — YouTube Story Cut',
-    category: 'YouTube Videos',
-    duration: '08:24',
-    aspectRatio: '16:9',
-    aspectLabel: '16:9 YouTube',
-    year: '2026',
-    clientOrType: 'Long-Form YouTube Edit',
-    description:
-      'Retention-focused YouTube narrative combining A-roll pacing, B-roll layering, chapter motion cards, and clean dialogue mastering.',
-    toolsUsed: ['Premiere Pro', 'After Effects', 'Photoshop'],
-    visualVariant: 'youtube-story',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
-    previewPalette: { primary: '#FF6A00', secondary: '#141414' },
-  },
-  {
-    id: 'social-launch-promo',
-    title: 'Studio Drop — Square Brand Promo',
-    category: 'Promotional Videos',
-    duration: '00:28',
-    aspectRatio: '1:1',
-    aspectLabel: '1:1 Square Promo',
-    year: '2026',
-    clientOrType: 'Social Product Promo',
-    description:
-      'Punchy 1:1 square campaign edit tailored for social feeds with bold kinetic typography, product reveals, and sub-bass audio hits.',
-    toolsUsed: ['Premiere Pro', 'After Effects'],
-    visualVariant: 'promo-square',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
-    previewPalette: { primary: '#FF6A00', secondary: '#141414' },
-  },
-  {
-    id: 'urban-sprint-short',
-    title: 'Velocity Cut — Speed-Ramp Reel',
-    category: 'Instagram Reels',
-    duration: '00:24',
+    id: 'swasthya-agro-promo',
+    title: 'Swasthya Agro — Commercial Reel',
+    category: 'Commercial Advertisements',
+    duration: '00:40',
     aspectRatio: '9:16',
     aspectLabel: '9:16 Vertical',
     year: '2026',
-    clientOrType: 'Instagram Reel / Short',
+    clientOrType: 'Commercial Short',
     description:
-      'Frame-accurate speed ramping, optical flow transitions, and punchy riser audio designed for mobile-first engagement.',
+      'High-retention vertical commercial cut built for Swasthya Agro with punchy visual hooks, clean motion callouts, and crisp SFX.',
+    toolsUsed: ['Premiere Pro', 'After Effects'],
+    visualVariant: 'reel-kinetic',
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtube.com/shorts/V_PWixmIC3M') ||
+      '/src/assets/images/portfolio_commercial_ad_1797333677257.jpg',
+    videoUrl: 'https://youtube.com/shorts/V_PWixmIC3M',
+    previewPalette: { primary: '#FF6A00', secondary: '#171717' },
+  },
+  {
+    id: 'radhe-krishna-catering',
+    title: 'Radhe Krishna Catering — Event Promo',
+    category: 'Promotional Videos',
+    duration: '00:45',
+    aspectRatio: '9:16',
+    aspectLabel: '9:16 Vertical',
+    year: '2026',
+    clientOrType: 'Promotional Reel',
+    description:
+      'Vibrant hospitality promotional edit showcasing culinary presentation, event energy, and seamless beat-synced cuts.',
+    toolsUsed: ['Premiere Pro', 'After Effects'],
+    visualVariant: 'promo-square',
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtube.com/shorts/rYXSemQdoEY') ||
+      '/src/assets/images/portfolio_creative_edit_1797333678363.jpg',
+    videoUrl: 'https://youtube.com/shorts/rYXSemQdoEY',
+    previewPalette: { primary: '#FF6A00', secondary: '#1C140E' },
+  },
+  {
+    id: 'realestate-youtube-film',
+    title: 'Real Estate Property — YouTube Film',
+    category: 'YouTube Videos',
+    duration: '01:15',
+    aspectRatio: '16:9',
+    aspectLabel: '16:9 YouTube',
+    year: '2026',
+    clientOrType: 'YouTube Showcase',
+    description:
+      'Structured YouTube walkthrough combining spatial B-roll pacing, clean ambient sound design, and balanced architectural color.',
+    toolsUsed: ['Premiere Pro', 'After Effects', 'Photoshop'],
+    visualVariant: 'youtube-story',
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtu.be/XVQe8sGTziU') ||
+      '/src/assets/images/portfolio_cinematic_edit_1797333675687.jpg',
+    videoUrl: 'https://youtu.be/XVQe8sGTziU',
+    previewPalette: { primary: '#FF6A00', secondary: '#141414' },
+  },
+  {
+    id: 'birthday-event-highlight',
+    title: 'Birthday Event — Celebration Reel',
+    category: 'Instagram Reels',
+    duration: '00:35',
+    aspectRatio: '9:16',
+    aspectLabel: '9:16 Vertical',
+    year: '2026',
+    clientOrType: 'Event Highlight Reel',
+    description:
+      'Fast-paced celebratory vertical edit capturing candid moments, warm color glow, and rhythmic music transitions.',
     toolsUsed: ['Premiere Pro', 'After Effects'],
     visualVariant: 'reel-speedramp',
-    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtube.com/shorts/1uDpwWW2xEY') ||
+      '/src/assets/images/portfolio_creative_edit_1797333678363.jpg',
+    videoUrl: 'https://youtube.com/shorts/1uDpwWW2xEY',
     previewPalette: { primary: '#FF8533', secondary: '#141414' },
+  },
+  {
+    id: 'creative-reel-cut',
+    title: 'Creator Rhythm — Dynamic Reel Edit',
+    category: 'Instagram Reels',
+    duration: '00:40',
+    aspectRatio: '16:9',
+    aspectLabel: '16:9 Showcase',
+    year: '2026',
+    clientOrType: 'Reel / YouTube Cut',
+    description:
+      'Frame-accurate pacing and transition study pairing kinetic cuts with layered riser audio and clean visual flow.',
+    toolsUsed: ['Premiere Pro', 'After Effects'],
+    thumbnailUrl:
+      getYouTubeThumbnailUrl('https://youtu.be/KBdXjltTbk0') ||
+      '/src/assets/images/portfolio_creative_edit_1797333678363.jpg',
+    videoUrl: 'https://youtu.be/KBdXjltTbk0',
+    previewPalette: { primary: '#FF6A00', secondary: '#291509' },
   },
 ];
 

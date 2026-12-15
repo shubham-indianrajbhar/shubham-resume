@@ -1,7 +1,8 @@
-import { MouseEvent, useRef, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, Film, Play } from 'lucide-react';
 import { PORTFOLIO_PROJECTS, PortfolioProject } from '../data/portfolioData';
+import { getYouTubePreviewEmbedUrl, getYouTubeThumbnailUrl } from '../utils/youtube';
 
 interface FloatingDeck3DProps {
   onSelectProject: (project: PortfolioProject) => void;
@@ -21,9 +22,22 @@ const CARD_VARIANTS = [
 
 export function FloatingDeck3D({ onSelectProject }: FloatingDeck3DProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [activePreviewIdx, setActivePreviewIdx] = useState<number | null>(null);
+  const [fallbackImages, setFallbackImages] = useState<Record<string, boolean>>({});
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (hoveredIdx === null || prefersReducedMotion) {
+      setActivePreviewIdx(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setActivePreviewIdx(hoveredIdx);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [hoveredIdx, prefersReducedMotion]);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -133,8 +147,14 @@ export function FloatingDeck3D({ onSelectProject }: FloatingDeck3DProps) {
               {featuredProjects.map((project, idx) => {
                 const cfg = CARD_VARIANTS[idx % CARD_VARIANTS.length];
                 const isHovered = hoveredIdx === idx;
+                const isPreviewActive = activePreviewIdx === idx;
                 const hasDirectVideo = isDirectVideoFile(project.videoUrl);
+                const ytPreviewUrl = getYouTubePreviewEmbedUrl(project.videoUrl);
+                const useFallbackThumb = fallbackImages[project.id];
                 const hasFailed = failedImages[project.id];
+                const resolvedThumb = useFallbackThumb
+                  ? getYouTubeThumbnailUrl(project.videoUrl, 'hqdefault') || project.thumbnailUrl
+                  : project.thumbnailUrl;
 
                 return (
                   <motion.div
@@ -184,7 +204,7 @@ export function FloatingDeck3D({ onSelectProject }: FloatingDeck3DProps) {
                       {isHovered && hasDirectVideo ? (
                         <video
                           src={project.videoUrl}
-                          poster={project.thumbnailUrl}
+                          poster={resolvedThumb}
                           autoPlay
                           muted
                           loop
@@ -192,13 +212,19 @@ export function FloatingDeck3D({ onSelectProject }: FloatingDeck3DProps) {
                           preload="none"
                           className="h-full w-full object-cover"
                         />
-                      ) : project.thumbnailUrl && !hasFailed ? (
+                      ) : resolvedThumb && !hasFailed ? (
                         <img
-                          src={project.thumbnailUrl}
+                          src={resolvedThumb}
                           alt={project.title}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          onError={() => setFailedImages((p) => ({ ...p, [project.id]: true }))}
+                          onError={() => {
+                            if (!useFallbackThumb && getYouTubeThumbnailUrl(project.videoUrl, 'hqdefault')) {
+                              setFallbackImages((p) => ({ ...p, [project.id]: true }));
+                            } else {
+                              setFailedImages((p) => ({ ...p, [project.id]: true }));
+                            }
+                          }}
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                         />
                       ) : (
@@ -213,6 +239,15 @@ export function FloatingDeck3D({ onSelectProject }: FloatingDeck3DProps) {
                             {project.title.split('—')[0].trim()}
                           </p>
                         </div>
+                      )}
+
+                      {isPreviewActive && ytPreviewUrl && (
+                        <iframe
+                          src={ytPreviewUrl}
+                          title={`${project.title} preview`}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          className="pointer-events-none absolute inset-0 h-full w-full scale-[1.22] border-0"
+                        />
                       )}
 
                       <div
