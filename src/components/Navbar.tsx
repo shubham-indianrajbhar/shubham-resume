@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/portfolioData';
 
@@ -13,6 +14,12 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,6 +45,12 @@ export function Navbar() {
           : 'border-b border-transparent bg-[#080808]/60 backdrop-blur-sm'
       }`}
     >
+      {/* NLE timeline playhead scroll indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-[#FF6A00]"
+      />
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-8 px-6 lg:px-10">
         {/* Zone 1: Single-line brand wordmark */}
         <a

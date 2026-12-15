@@ -18,9 +18,9 @@ export type PortfolioCategory =
   | 'All'
   | 'Cinematic Edits'
   | 'Commercial Ads'
-  | 'Social Media Reels'
-  | 'Motion Graphics'
-  | 'Creative Edits';
+  | 'Reels'
+  | 'YouTube'
+  | 'Motion Graphics';
 
 export interface PortfolioProject {
   id: string;
@@ -34,8 +34,8 @@ export interface PortfolioProject {
   toolsUsed: string[];
   /** Replace with your own image path (e.g. "/images/my-thumb.jpg") or keep generated still */
   thumbnailUrl?: string;
-  /** Optional custom visual style when no static thumbnail is used (e.g., vertical Reels) */
-  visualVariant?: 'reel-kinetic' | 'reel-speedramp';
+  /** Optional custom visual style when no static thumbnail is used */
+  visualVariant?: 'reel-kinetic' | 'reel-speedramp' | 'youtube-story';
   /** Replace with MP4 URL ("/videos/edit.mp4"), YouTube URL, or Vimeo URL */
   videoUrl: string;
   /** Accent tint for the built-in interactive preview canvas */
@@ -44,6 +44,15 @@ export interface PortfolioProject {
     secondary: string;
   };
   featured?: boolean;
+}
+
+export interface AboutChapter {
+  id: string;
+  number: string;
+  label: string;
+  title: string;
+  body: string;
+  highlight: string;
 }
 
 export interface ServiceItem {
@@ -81,12 +90,46 @@ export const SITE_CONFIG = {
     kicker: 'Shubham Rajbhar · Video Editor & Motion Graphics Designer',
     headline: 'I Turn Raw Footage Into Cinematic Stories.',
     subtitle: 'Video Editor | Motion Graphics | Creative Storytelling',
-    primaryCta: 'Explore My Work',
-    secondaryCta: "Let's Work Together",
+    primaryCta: 'View My Work',
+    secondaryCta: 'Contact Me',
   },
   about: {
     heading: 'BEHIND THE EDIT',
-    portraitUrl: '/src/assets/images/about_editor_portrait_1797333674109.jpg',
+    portraitUrl: '/assets/aistudio/shubham_portrait.jpg',
+    chapters: [
+      {
+        id: 'intro',
+        number: '01',
+        label: 'Introduction',
+        title: 'Story-First Video Editor',
+        body: "I'm Shubham Rajbhar, a freelance video editor and motion graphics designer driven by rhythm, visual tension, and clean storytelling. Every cut has a purpose—whether it is holding a pause for emotional weight or locking a kinetic transition straight onto the downbeat.",
+        highlight: 'Focused on narrative clarity & frame-accurate rhythm',
+      },
+      {
+        id: 'approach',
+        number: '02',
+        label: 'Creative Approach',
+        title: 'Pacing, Sound & Visual Flow',
+        body: 'I treat every timeline—from fast-paced vertical reels to atmospheric short edits—as a studio-grade production. Layering subtle foley, risers, clean dialogue balance, and moody color contrast makes raw footage feel cohesive and unforgettable.',
+        highlight: 'Sound design + color mood built directly into the cut',
+      },
+      {
+        id: 'interests',
+        number: '03',
+        label: 'Editing Interests',
+        title: 'Motion Design & Spec Cuts',
+        body: 'Outside client edits, I love experimenting with kinetic typography in After Effects, speed-ramp transitions, product commercial pacing, and high-retention YouTube storytelling structures.',
+        highlight: 'Premiere Pro · After Effects · Kinetic Motion',
+      },
+      {
+        id: 'journey',
+        number: '04',
+        label: 'Current Journey',
+        title: 'Building & Collaborating',
+        body: 'As an emerging editor actively building my portfolio, I am continuously refining my craft, studying cinema language daily, and partnering with creators, founders, and brands who value attention to detail.',
+        highlight: 'Open for freelance projects & creator retainers',
+      },
+    ] as AboutChapter[],
     paragraphs: [
       "I'm Shubham Rajbhar, a freelance video editor and motion graphics designer driven by rhythm, visual tension, and clean storytelling. Every cut has a purpose—whether it is holding a pause for emotional weight or locking a kinetic transition straight onto the downbeat.",
       'Starting out and actively building my creative portfolio, I treat every project—from fast-paced social reels to atmospheric short films—as a studio-grade production. I spend hours refining pacing, custom sound design, and color balance so raw clips feel cohesive, deliberate, and memorable.',
@@ -111,10 +154,10 @@ export const SITE_CONFIG = {
       secondary: '#1C1917',
     },
   },
-  // Replace these placeholder contact details with your actual links & phone number
+  // Replace placeholder handles below whenever needed
   contact: {
-    heading: 'HAVE A PROJECT IN MIND?',
-    subtitle: "Let's create something unforgettable.",
+    heading: "LET'S CREATE SOMETHING TOGETHER.",
+    subtitle: 'Have a raw concept or footage ready to cut? Let’s turn it into a story.',
     web3formsAccessKey: '98c81623-92f1-43ad-a747-f49c0173392b',
     email: 'Shubh.raj.3470@gmail.com',
     whatsappNumber: '919867673470',
@@ -129,11 +172,11 @@ export const SITE_CONFIG = {
 
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'All',
-  'Cinematic Edits',
   'Commercial Ads',
-  'Social Media Reels',
+  'Reels',
+  'YouTube',
   'Motion Graphics',
-  'Creative Edits',
+  'Cinematic Edits',
 ];
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
@@ -171,7 +214,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'kinetic-brand-reel',
     title: 'Kinetic Hook — Creator Retention Reel',
-    category: 'Social Media Reels',
+    category: 'Reels',
     duration: '00:38',
     aspectLabel: '9:16 Vertical',
     year: '2026',
@@ -201,11 +244,11 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 'amber-pulse',
     title: 'Amber Pulse — Performance Music Cut',
-    category: 'Creative Edits',
+    category: 'Cinematic Edits',
     duration: '02:10',
     aspectLabel: '16:9 Music Cut',
     year: '2026',
-    clientOrType: 'Creative Edit',
+    clientOrType: 'Cinematic Edit',
     description:
       'Beat-locked rhythmic montage pairing silhouette lighting, match-action cuts, and analog film texture overlays.',
     toolsUsed: ['Premiere Pro', 'After Effects'],
@@ -214,9 +257,24 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     previewPalette: { primary: '#FF6A00', secondary: '#291509' },
   },
   {
+    id: 'youtube-creator-doc',
+    title: 'Behind The Lens — YouTube Story Cut',
+    category: 'YouTube',
+    duration: '08:24',
+    aspectLabel: '16:9 YouTube',
+    year: '2026',
+    clientOrType: 'Long-Form YouTube Edit',
+    description:
+      'Retention-focused YouTube narrative combining A-roll pacing, B-roll layering, chapter motion cards, and clean dialogue mastering.',
+    toolsUsed: ['Premiere Pro', 'After Effects', 'Photoshop'],
+    visualVariant: 'youtube-story',
+    videoUrl: '', // Paste MP4, YouTube, or Vimeo URL here
+    previewPalette: { primary: '#FF6A00', secondary: '#141414' },
+  },
+  {
     id: 'urban-sprint-short',
     title: 'Velocity Cut — Speed-Ramp Lifestyle Short',
-    category: 'Social Media Reels',
+    category: 'Reels',
     duration: '00:24',
     aspectLabel: '9:16 Vertical',
     year: '2026',

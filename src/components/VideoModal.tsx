@@ -34,6 +34,15 @@ function getEmbedUrl(url: string): { type: 'iframe' | 'video' | 'preview'; src?:
     };
   }
 
+  // Instagram Reel / Post
+  const igMatch = trimmed.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/);
+  if (igMatch && igMatch[1]) {
+    return {
+      type: 'iframe',
+      src: `https://www.instagram.com/reel/${igMatch[1]}/embed`,
+    };
+  }
+
   return { type: 'video', src: trimmed };
 }
 
@@ -121,10 +130,10 @@ export function VideoModal({ project, onClose }: VideoModalProps) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md sm:p-6"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, scale: 0.92, clipPath: 'circle(8% at 50% 50%)' }}
+            animate={{ opacity: 1, scale: 1, clipPath: 'circle(120% at 50% 50%)' }}
+            exit={{ opacity: 0, scale: 0.95, clipPath: 'circle(8% at 50% 50%)' }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-5xl overflow-hidden rounded-2xl border border-[#262626] bg-[#121212] shadow-2xl"
           >

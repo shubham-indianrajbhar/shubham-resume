@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowDownRight, Film, Play } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowDownRight, Play } from 'lucide-react';
 import { PortfolioProject, SITE_CONFIG } from '../data/portfolioData';
+import { CinemaStage3D } from './CinemaStage3D';
+import { FilmstripReel } from './FilmstripReel';
+import { MagneticButton } from './MagneticButton';
 
 interface HeroSectionProps {
   onPlayShowreel: (project: PortfolioProject) => void;
@@ -15,7 +18,13 @@ const CRAFT_PILLARS = [
 ];
 
 export function HeroSection({ onPlayShowreel }: HeroSectionProps) {
-  const [imgError, setImgError] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const apertureY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const apertureRotate = useTransform(scrollYProgress, [0, 1], [0, 35]);
 
   const showreelProject: PortfolioProject = {
     id: 'showreel-2026',
@@ -31,8 +40,9 @@ export function HeroSection({ onPlayShowreel }: HeroSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
-      className="relative overflow-hidden border-b border-[#171717] pt-28 pb-14 lg:pt-36 lg:pb-20"
+      className="relative overflow-hidden border-b border-[#171717] pt-28 pb-10 lg:pt-32 lg:pb-14"
     >
       {/* Subtle cinematic orange ambient glow */}
       <div
@@ -44,14 +54,39 @@ export function HeroSection({ onPlayShowreel }: HeroSectionProps) {
         }}
       />
 
+      {/* Floating camera aperture watermark ring with scroll parallax */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: apertureY, rotate: apertureRotate }}
+        className="pointer-events-none absolute top-14 -left-24 hidden h-[420px] w-[420px] opacity-[0.07] lg:block"
+      >
+        <svg viewBox="0 0 200 200" className="h-full w-full">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="#FF6A00" strokeWidth="1" />
+          <circle
+            cx="100"
+            cy="100"
+            r="68"
+            fill="none"
+            stroke="#F5F5F5"
+            strokeWidth="0.75"
+            strokeDasharray="6 6"
+          />
+          <circle cx="100" cy="100" r="36" fill="none" stroke="#FF6A00" strokeWidth="0.75" />
+          <line x1="100" y1="0" x2="100" y2="20" stroke="#FF6A00" strokeWidth="1" />
+          <line x1="100" y1="180" x2="100" y2="200" stroke="#FF6A00" strokeWidth="1" />
+          <line x1="0" y1="100" x2="20" y2="100" stroke="#FF6A00" strokeWidth="1" />
+          <line x1="180" y1="100" x2="200" y2="100" stroke="#FF6A00" strokeWidth="1" />
+        </svg>
+      </motion.div>
+
       <div className="relative z-20 mx-auto max-w-[1280px] px-6 lg:px-10">
-        {/* Split-screen hero: left typography, right visual showreel container */}
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Split-screen hero: left typography, right interactive 3D cinema camera & spinning film reels */}
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col justify-between lg:col-span-6"
+            className="flex flex-col justify-between py-2 lg:col-span-6"
           >
             <div>
               {/* Unboxed editorial kicker */}
@@ -71,101 +106,52 @@ export function HeroSection({ onPlayShowreel }: HeroSectionProps) {
               </p>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => scrollToSection('#work')}
-                className="inline-flex min-h-[46px] items-center gap-2.5 rounded-lg bg-[#FF6A00] px-6 py-3 text-sm font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_28px_rgba(255,106,0,0.45)] whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>{SITE_CONFIG.hero.primaryCta}</span>
-                <ArrowDownRight className="h-4 w-4" />
-              </button>
+            <div className="mt-8 flex flex-wrap items-center gap-3.5 pt-2">
+              <MagneticButton>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('#work')}
+                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-lg bg-[#FF6A00] px-6 py-3 text-sm font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_28px_rgba(255,106,0,0.45)] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{SITE_CONFIG.hero.primaryCta}</span>
+                  <ArrowDownRight className="h-4 w-4" />
+                </button>
+              </MagneticButton>
+
+              <MagneticButton strength={0.18}>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('#contact')}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-[#262626] bg-[#171717] px-5 py-3 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:border-[#FF6A00]/70 hover:text-[#FF6A00] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {SITE_CONFIG.hero.secondaryCta}
+                </button>
+              </MagneticButton>
 
               <button
                 type="button"
-                onClick={() => scrollToSection('#contact')}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-[#262626] bg-[#171717] px-6 py-3 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:border-[#FF6A00]/70 hover:text-[#FF6A00] whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => onPlayShowreel(showreelProject)}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-[#262626] bg-transparent px-4 py-3 text-sm font-medium text-neutral-300 transition-colors hover:border-[#FF6A00]/60 hover:text-[#FF6A00] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {SITE_CONFIG.hero.secondaryCta}
+                <Play className="h-3.5 w-3.5 fill-current text-[#FF6A00]" />
+                <span>Play Showreel</span>
               </button>
             </div>
           </motion.div>
 
-          {/* Right column: Interactive showreel video preview */}
+          {/* Right column: Interactive 3D Cinema Camera & Dual Spinning Film Reels */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6"
           >
-            <button
-              type="button"
-              onClick={() => onPlayShowreel(showreelProject)}
-              aria-label={`Play ${SITE_CONFIG.showreel.title}`}
-              className="group relative flex h-full min-h-[300px] w-full flex-col justify-end overflow-hidden rounded-2xl border border-[#262626] bg-[#171717] text-left transition-all duration-300 hover:border-[#FF6A00]/60 hover:shadow-[0_0_40px_rgba(255,106,0,0.14)] cursor-pointer sm:min-h-[360px]"
-            >
-              {!imgError && SITE_CONFIG.showreel.thumbnailUrl ? (
-                <img
-                  src={SITE_CONFIG.showreel.thumbnailUrl}
-                  alt="Shubham Rajbhar color grading and video editing workstation showreel preview"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                />
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#171717] via-[#0F0F0F] to-[#1F1209]">
-                  <Film className="h-10 w-10 text-[#FF6A00]/80" />
-                  <span className="mt-3 font-display text-2xl tracking-wider text-neutral-300">
-                    {SITE_CONFIG.showreel.title}
-                  </span>
-                </div>
-              )}
-
-              {/* Measured contrast scrim */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-[#080808]/20 transition-opacity duration-300 group-hover:via-[#080808]/25"
-              />
-
-              {/* Subtle cinema crop marks */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-4 left-4 h-3 w-3 border-t border-l border-white/30 transition-colors group-hover:border-[#FF6A00]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-4 right-4 h-3 w-3 border-t border-r border-white/30 transition-colors group-hover:border-[#FF6A00]"
-              />
-
-              {/* Center Play Affordance */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-[#080808]/75 text-[#F5F5F5] backdrop-blur-md transition-all duration-200 group-hover:scale-110 group-hover:border-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-[#080808] group-hover:shadow-[0_0_28px_rgba(255,106,0,0.5)]">
-                  <Play className="ml-0.5 h-6 w-6 fill-current" />
-                </span>
-              </div>
-
-              {/* Bottom caption */}
-              <div className="relative z-10 flex items-end justify-between gap-4 p-6">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-neutral-300">
-                    <span>Featured Preview</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{SITE_CONFIG.showreel.aspectLabel}</span>
-                  </div>
-                  <p className="font-display mt-1 text-2xl tracking-wide text-[#F5F5F5] sm:text-3xl">
-                    {SITE_CONFIG.showreel.title}
-                  </p>
-                </div>
-                <span className="font-mono text-xs tabular-nums text-[#FF6A00]">
-                  {SITE_CONFIG.showreel.duration}
-                </span>
-              </div>
-            </button>
+            <CinemaStage3D onPlayShowreel={() => onPlayShowreel(showreelProject)} />
           </motion.div>
         </div>
 
         {/* Full-width 4-column craft pillar strip below the hero split */}
-        <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[#171717] pt-8 sm:grid-cols-4 lg:gap-8">
+        <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[#171717] pt-7 sm:grid-cols-4 lg:gap-8">
           {CRAFT_PILLARS.map((item) => (
             <div key={item.label} className="space-y-1">
               <p className="text-xs text-neutral-500">{item.label}</p>
@@ -175,38 +161,9 @@ export function HeroSection({ onPlayShowreel }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Subtle cinema marquee divider ribbon */}
-      <div className="mt-12 overflow-hidden border-t border-[#171717] bg-[#0C0C0C] py-3">
-        <div className="animate-cinema-marquee items-center gap-8 text-xs tracking-[0.2em] text-neutral-400 uppercase">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center gap-8 pr-8 whitespace-nowrap">
-              <span>Cinematic Video Editing</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-              <span>Motion Graphics</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-              <span>Reels &amp; Shorts</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-              <span>Color Grading</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-              <span>Sound Design</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-              <span>Visual Storytelling</span>
-              <span className="text-[#FF6A00]" aria-hidden="true">
-                ·
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* Live Moving 35mm Cinema Filmstrip Reel */}
+      <div className="mt-10">
+        <FilmstripReel onSelectProject={onPlayShowreel} />
       </div>
     </section>
   );

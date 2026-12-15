@@ -1,11 +1,12 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
   ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Instagram,
   Linkedin,
   Loader2,
@@ -14,6 +15,8 @@ import {
   Send,
 } from 'lucide-react';
 import { SERVICES_LIST, SITE_CONFIG } from '../data/portfolioData';
+import { downloadResumePdf } from '../utils/resumePdf';
+import { MagneticButton } from './MagneticButton';
 
 interface ContactSectionProps {
   preselectedService: string;
@@ -42,6 +45,14 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [resumeDownloaded, setResumeDownloaded] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  const handleDownloadResume = () => {
+    downloadResumePdf();
+    setResumeDownloaded(true);
+    window.setTimeout(() => setResumeDownloaded(false), 2400);
+  };
 
   useEffect(() => {
     if (preselectedService) {
@@ -138,8 +149,44 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   )}`;
 
   return (
-    <section id="contact" className="py-20 lg:py-28">
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+    <section id="contact" className="relative overflow-hidden py-20 lg:py-28">
+      {/* Subtle animated ambient cinema light */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: ['-4%', '6%', '-4%'],
+                  y: ['0%', '-6%', '0%'],
+                }
+          }
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -bottom-36 left-1/4 h-[420px] w-[420px] rounded-full bg-[#FF6A00]/[0.07] blur-[120px]"
+        />
+        <motion.div
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  x: ['5%', '-5%', '5%'],
+                  y: ['-3%', '5%', '-3%'],
+                }
+          }
+          transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -top-28 right-1/6 h-[320px] w-[320px] rounded-full bg-[#FF6A00]/[0.05] blur-[110px]"
+        />
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[1280px] px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left column: Heading & direct contact channels */}
           <motion.div
@@ -261,11 +308,35 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF6A00]" />
                 </a>
               </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#1F1F1F] pt-6">
+                <MagneticButton>
+                  <button
+                    type="button"
+                    onClick={handleDownloadResume}
+                    className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[#FF6A00]/60 bg-[#171717] px-5 py-2.5 text-sm font-medium text-[#F5F5F5] transition-all duration-200 hover:border-[#FF6A00] hover:bg-[#FF6A00] hover:text-[#080808] hover:shadow-[0_0_24px_rgba(255,106,0,0.35)] whitespace-nowrap cursor-pointer"
+                  >
+                    {resumeDownloaded ? (
+                      <>
+                        <Check className="h-4 w-4" />
+                        <span>Resume Downloaded</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 text-[#FF6A00] group-hover:text-current" />
+                        <span>Download Resume</span>
+                      </>
+                    )}
+                  </button>
+                </MagneticButton>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+                  PDF · Updated Portfolio CV
+                </span>
+              </div>
             </div>
 
-            <p className="mt-6 text-xs text-neutral-500">
-              Placeholder contact handles are configured in{' '}
-              <code className="text-neutral-300">src/data/portfolioData.ts</code> for easy editing.
+            <p className="mt-5 text-xs text-neutral-500">
+              Email &amp; WhatsApp active · Social handles configurable in{' '}
+              <code className="text-neutral-300">src/data/portfolioData.ts</code>.
             </p>
           </motion.div>
 
@@ -462,23 +533,25 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     <p className="text-xs text-neutral-500">
                       Typically replies within 24 hours.
                     </p>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#FF6A00] px-7 py-3 text-sm font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_26px_rgba(255,106,0,0.45)] disabled:cursor-not-allowed disabled:opacity-65 whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Send Inquiry</span>
-                          <Send className="h-4 w-4" />
-                        </>
-                      )}
-                    </button>
+                    <MagneticButton>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#FF6A00] px-7 py-3 text-sm font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_26px_rgba(255,106,0,0.45)] disabled:cursor-not-allowed disabled:opacity-65 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Send Inquiry</span>
+                            <Send className="h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+                    </MagneticButton>
                   </div>
                 </form>
               )}
