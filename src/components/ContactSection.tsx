@@ -1,0 +1,491 @@
+import { FormEvent, useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Instagram,
+  Linkedin,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Send,
+} from 'lucide-react';
+import { SERVICES_LIST, SITE_CONFIG } from '../data/portfolioData';
+
+interface ContactSectionProps {
+  preselectedService: string;
+}
+
+const COUNTRY_CODES = [
+  { code: '+91', label: '+91 (IN)' },
+  { code: '+1', label: '+1 (US/CA)' },
+  { code: '+44', label: '+44 (UK)' },
+  { code: '+971', label: '+971 (UAE)' },
+  { code: '+61', label: '+61 (AU)' },
+  { code: '+65', label: '+65 (SG)' },
+  { code: '+49', label: '+49 (DE)' },
+  { code: '+33', label: '+33 (FR)' },
+];
+
+export function ContactSection({ preselectedService }: ContactSectionProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [projectType, setProjectType] = useState(SERVICES_LIST[0].title);
+  const [details, setDetails] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    if (preselectedService) {
+      setProjectType(preselectedService);
+      setSubmitted(false);
+    }
+  }, [preselectedService]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_CONFIG.contact.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Fallback handled silently
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+    setErrorMsg('');
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const digitsOnlyPhone = mobileNumber.replace(/[\s()-]/g, '');
+    const trimmedDetails = details.trim();
+
+    if (!trimmedName) {
+      setErrorMsg('Please enter your name so I know who to address.');
+      return;
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Please provide a valid email address.');
+      return;
+    }
+    if (!digitsOnlyPhone || !/^\d{7,15}$/.test(digitsOnlyPhone)) {
+      setErrorMsg('Please enter a valid mobile number (7 to 15 digits).');
+      return;
+    }
+    if (!trimmedDetails || trimmedDetails.length < 10) {
+      setErrorMsg('Please share a brief overview of your project (at least 10 characters).');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: SITE_CONFIG.contact.web3formsAccessKey,
+          subject: `New Portfolio Inquiry: ${projectType} — ${trimmedName}`,
+          from_name: 'Shubham Rajbhar Portfolio',
+          name: trimmedName,
+          email: trimmedEmail,
+          mobile: `${countryCode} ${digitsOnlyPhone}`,
+          project_type: projectType,
+          message: trimmedDetails,
+          botcheck,
+        }),
+      });
+
+      const result = (await response.json()) as { success?: boolean; message?: string };
+
+      if (response.ok && result.success) {
+        setSubmitted(true);
+      } else {
+        setErrorMsg(
+          result.message || 'Unable to send your message right now. Please try again.'
+        );
+      }
+    } catch {
+      setErrorMsg('Network error while sending your message. Please check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const fullPhoneNumber = `${countryCode} ${mobileNumber.trim()}`;
+
+  const mailtoInquiryHref = `mailto:${SITE_CONFIG.contact.email}?subject=${encodeURIComponent(
+    `Video Editing Inquiry: ${projectType} — ${name.trim() || 'New Project'}`
+  )}&body=${encodeURIComponent(
+    `Hi Shubham,\n\nName: ${name}\nEmail: ${email}\nMobile: ${fullPhoneNumber}\nService: ${projectType}\n\nProject Details:\n${details}`
+  )}`;
+
+  const whatsappHref = `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
+    `Hi Shubham, I'd like to discuss a ${projectType} project.`
+  )}`;
+
+  return (
+    <section id="contact" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left column: Heading & direct contact channels */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between lg:col-span-5"
+          >
+            <div>
+              <p className="text-sm font-medium text-[#FF6A00]">Get in Touch</p>
+              <h2 className="font-display mt-2 text-5xl tracking-wide text-[#F5F5F5] sm:text-6xl">
+                {SITE_CONFIG.contact.heading}
+              </h2>
+              <p className="mt-3 text-lg text-neutral-300">{SITE_CONFIG.contact.subtitle}</p>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                Whether you need a high-retention social reel, a YouTube edit, or motion graphics
+                for your brand, drop your project brief and let&apos;s bring it to life.
+              </p>
+
+              {/* Direct Links */}
+              <div className="mt-9 space-y-3">
+                {/* Email */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#171717] px-4 py-3.5 transition-colors hover:border-[#FF6A00]/60">
+                  <a
+                    href={`mailto:${SITE_CONFIG.contact.email}`}
+                    className="flex min-w-0 flex-1 items-center gap-3.5 text-left"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#080808] text-[#FF6A00]">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-neutral-500">Email</p>
+                      <p className="truncate text-sm font-medium text-[#F5F5F5]">
+                        {SITE_CONFIG.contact.email}
+                      </p>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#262626] bg-[#080808] px-3 text-xs text-neutral-300 transition-colors hover:border-[#FF6A00] hover:text-[#FF6A00] whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#FF6A00]" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* WhatsApp */}
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#171717] px-4 py-3.5 transition-colors hover:border-[#FF6A00]/60"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#080808] text-[#FF6A00]">
+                      <MessageCircle className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-neutral-500">WhatsApp</p>
+                      <p className="truncate text-sm font-medium text-[#F5F5F5]">
+                        {SITE_CONFIG.contact.whatsappDisplay}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF6A00]" />
+                </a>
+
+                {/* Instagram */}
+                <a
+                  href={SITE_CONFIG.contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#171717] px-4 py-3.5 transition-colors hover:border-[#FF6A00]/60"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#080808] text-[#FF6A00]">
+                      <Instagram className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-neutral-500">Instagram</p>
+                      <p className="truncate text-sm font-medium text-[#F5F5F5]">
+                        {SITE_CONFIG.contact.instagramHandle}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF6A00]" />
+                </a>
+
+                {/* LinkedIn */}
+                <a
+                  href={SITE_CONFIG.contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#171717] px-4 py-3.5 transition-colors hover:border-[#FF6A00]/60"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#080808] text-[#FF6A00]">
+                      <Linkedin className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs text-neutral-500">LinkedIn</p>
+                      <p className="truncate text-sm font-medium text-[#F5F5F5]">
+                        {SITE_CONFIG.contact.linkedinHandle}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF6A00]" />
+                </a>
+              </div>
+            </div>
+
+            <p className="mt-6 text-xs text-neutral-500">
+              Placeholder contact handles are configured in{' '}
+              <code className="text-neutral-300">src/data/portfolioData.ts</code> for easy editing.
+            </p>
+          </motion.div>
+
+          {/* Right column: Interactive Project Brief Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
+            <div className="rounded-2xl border border-[#262626] bg-[#171717] p-7 sm:p-9">
+              {submitted ? (
+                <div className="py-8 text-center sm:py-12">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#FF6A00]/40 bg-[#FF6A00]/15 text-[#FF6A00]">
+                    <CheckCircle2 className="h-7 w-7" />
+                  </div>
+                  <h3 className="font-display mt-5 text-3xl tracking-wide text-[#F5F5F5] sm:text-4xl">
+                    Message Sent Successfully
+                  </h3>
+                  <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-neutral-300">
+                    Thank you, <span className="font-semibold text-[#F5F5F5]">{name}</span>. Your
+                    project brief for <span className="text-[#FF6A00]">{projectType}</span> has been
+                    delivered directly to Shubham&apos;s inbox. You will hear back shortly.
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setName('');
+                        setEmail('');
+                        setCountryCode('+91');
+                        setMobileNumber('');
+                        setDetails('');
+                      }}
+                      className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FF6A00] px-6 py-2.5 text-sm font-semibold text-[#080808] transition-all hover:bg-[#FF8533] hover:shadow-[0_0_24px_rgba(255,106,0,0.4)] whitespace-nowrap cursor-pointer"
+                    >
+                      Send Another Inquiry
+                    </button>
+                    <a
+                      href={mailtoInquiryHref}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#262626] bg-[#080808] px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-[#FF6A00] hover:text-[#F5F5F5] whitespace-nowrap"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Open in Email App</span>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={botcheck}
+                    onChange={(e) => setBotcheck(e.target.checked)}
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="mb-2 block text-xs font-medium text-neutral-300"
+                      >
+                        Your Name
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="e.g. Aarav Mehta"
+                        className="w-full rounded-xl border border-[#262626] bg-[#080808] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-neutral-600 transition-colors focus:border-[#FF6A00] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="mb-2 block text-xs font-medium text-neutral-300"
+                      >
+                        Email Address
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full rounded-xl border border-[#262626] bg-[#080808] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-neutral-600 transition-colors focus:border-[#FF6A00] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="contact-mobile"
+                        className="mb-2 block text-xs font-medium text-neutral-300"
+                      >
+                        Mobile Number
+                      </label>
+                      <div className="flex rounded-xl border border-[#262626] bg-[#080808] transition-colors focus-within:border-[#FF6A00]">
+                        <select
+                          id="contact-country-code"
+                          aria-label="Country code"
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          className="shrink-0 rounded-l-xl border-r border-[#262626] bg-transparent px-3 py-3 text-sm tabular-nums text-[#F5F5F5] focus:outline-none"
+                        >
+                          {COUNTRY_CODES.map((item) => (
+                            <option
+                              key={item.code}
+                              value={item.code}
+                              className="bg-[#171717] text-[#F5F5F5]"
+                            >
+                              {item.label}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          id="contact-mobile"
+                          type="tel"
+                          inputMode="tel"
+                          required
+                          value={mobileNumber}
+                          onChange={(e) => setMobileNumber(e.target.value)}
+                          placeholder="98765 43210"
+                          className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3.5 py-3 text-sm tabular-nums text-[#F5F5F5] placeholder:text-neutral-600 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-service"
+                        className="mb-2 block text-xs font-medium text-neutral-300"
+                      >
+                        Project Type
+                      </label>
+                      <select
+                        id="contact-service"
+                        value={projectType}
+                        onChange={(e) => setProjectType(e.target.value)}
+                        className="w-full rounded-xl border border-[#262626] bg-[#080808] px-4 py-3 text-sm text-[#F5F5F5] transition-colors focus:border-[#FF6A00] focus:outline-none"
+                      >
+                        {SERVICES_LIST.map((service) => (
+                          <option key={service.id} value={service.title}>
+                            {service.title}
+                          </option>
+                        ))}
+                        <option value="Other / Custom Collaboration">
+                          Other / Custom Collaboration
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-details"
+                      className="mb-2 block text-xs font-medium text-neutral-300"
+                    >
+                      Project Details
+                    </label>
+                    <textarea
+                      id="contact-details"
+                      rows={5}
+                      required
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
+                      placeholder="Share your video length, footage format, reference style, or target timeline..."
+                      className="w-full resize-y rounded-xl border border-[#262626] bg-[#080808] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-neutral-600 transition-colors focus:border-[#FF6A00] focus:outline-none"
+                    />
+                  </div>
+
+                  {errorMsg && (
+                    <div
+                      role="alert"
+                      className="flex items-center gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-200"
+                    >
+                      <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col items-start justify-between gap-4 pt-1 sm:flex-row sm:items-center">
+                    <p className="text-xs text-neutral-500">
+                      Typically replies within 24 hours.
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#FF6A00] px-7 py-3 text-sm font-semibold text-[#080808] transition-all duration-200 hover:bg-[#FF8533] hover:shadow-[0_0_26px_rgba(255,106,0,0.45)] disabled:cursor-not-allowed disabled:opacity-65 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Send Inquiry</span>
+                          <Send className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
